@@ -1,3 +1,4 @@
+import { mailFetch } from "./mail-archive";
 import { createClient } from "@supabase/supabase-js";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -15,7 +16,7 @@ export function engerClient() {
 /** 書き込み用 (service role, サーバー専用)。CSV取込などに使用。 */
 export function engerAdmin() {
   if (!url || !serviceKey) throw new Error("Supabase service role env not set");
-  return createClient(url, serviceKey, { db: { schema: "enger" }, auth: { persistSession: false, autoRefreshToken: false } });
+  return createClient(url, serviceKey, { global: { fetch: mailFetch(url, serviceKey) }, db: { schema: "enger" }, auth: { persistSession: false, autoRefreshToken: false } });
 }
 
 /** public スキーマ用 (service role, サーバー専用)。LP登録エンジニア(public.profiles)の閲覧に使用。 */
